@@ -1,0 +1,45 @@
+name: Build Windows EXE (Godot 4)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-windows:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: "4.2.2"
+      GODOT_RELEASE: "4.2.2-stable"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4 & Export Templates
+        run: |
+          mkdir -p /tmp/godot ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_RELEASE}_linux.x86_64.zip" -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          mv /tmp/godot/Godot_v${GODOT_RELEASE}_linux.x86_64 /tmp/godot/godot4
+          chmod +x /tmp/godot/godot4
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_RELEASE}_export_templates.tpz" -O /tmp/templates.zip
+          unzip -q /tmp/templates.zip -d /tmp/tpl
+          mv /tmp/tpl/templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable/
+
+      - name: Import project & export Windows x64 EXE
+        run: |
+          mkdir -p build
+          /tmp/godot/godot4 --headless --path . --import || true
+          /tmp/godot/godot4 --headless --path . --export-release "Windows Desktop" "build/NashDom.exe"
+
+      - name: Package NashDom_Windows.zip
+        run: |
+          cd build
+          zip -r ../NashDom_Windows.zip NashDom.exe
+          ls -lh ../NashDom_Windows.zip
+
+      - name: Upload NashDom_Windows.zip artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NashDom_Windows
+          path: NashDom_Windows.zip

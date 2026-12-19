@@ -1,0 +1,40 @@
+[gd_scene load_steps=4 format=3 uid="uid://tv_living"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_frame"]
+albedo_color = Color(0.06, 0.06, 0.07, 1)
+metallic = 0.25
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="Mat_screen"]
+albedo_color = Color(0.24, 0.48, 0.78, 1)
+roughness = 0.12
+emission_enabled = true
+emission = Color(0.28, 0.56, 0.85, 1)
+emission_energy_multiplier = 0.9
+
+[sub_resource type="BoxMesh" id="Box_tv"]
+size = Vector3(0.05, 0.72, 1.24)
+
+[node name="Television" type="Node3D"]
+
+[node name="Frame" type="MeshInstance3D" parent="."]
+mesh = SubResource("Box_tv")
+surface_material_override/0 = SubResource("Mat_frame")
+
+[node name="Screen" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.028, 0, 0)
+mesh = SubResource("Box_tv")
+scale = Vector3(0.15, 0.93, 0.96)
+surface_material_override/0 = SubResource("Mat_screen")
+
+[node name="StandL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.39, -0.45)
+mesh = SubResource("Box_tv")
+scale = Vector3(3.2, 0.08, 0.04)
+surface_material_override/0 = SubResource("Mat_frame")
+
+[node name="StandR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.39, 0.45)
+mesh = SubResource("Box_tv")
+scale = Vector3(3.2, 0.08, 0.04)
+surface_material_override/0 = SubResource("Mat_frame")
