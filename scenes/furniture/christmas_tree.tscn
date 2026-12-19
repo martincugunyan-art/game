@@ -1,0 +1,68 @@
+[gd_scene load_steps=6 format=3 uid="uid://xmas_tree_living"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_pine"]
+albedo_color = Color(0.11, 0.28, 0.14, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_trunk"]
+albedo_color = Color(0.28, 0.17, 0.09, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Mat_orn_red"]
+albedo_color = Color(0.86, 0.16, 0.16, 1)
+metallic = 0.4
+roughness = 0.2
+
+[sub_resource type="StandardMaterial3D" id="Mat_bulb"]
+albedo_color = Color(1, 0.92, 0.68, 1)
+emission_enabled = true
+emission = Color(1, 0.86, 0.52, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="CylinderMesh" id="Cyl_trunk"]
+top_radius = 0.05
+bottom_radius = 0.07
+height = 0.6
+
+[node name="ChristmasTree" type="Node3D"]
+
+[node name="Trunk" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("Cyl_trunk")
+surface_material_override/0 = SubResource("Mat_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("Cyl_trunk")
+scale = Vector3(8.5, 0.7, 8.5)
+surface_material_override/0 = SubResource("Mat_pine")
+
+[node name="Tier2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
+mesh = SubResource("Cyl_trunk")
+scale = Vector3(6.8, 0.7, 6.8)
+surface_material_override/0 = SubResource("Mat_pine")
+
+[node name="Tier3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.34, 0)
+mesh = SubResource("Cyl_trunk")
+scale = Vector3(4.8, 0.7, 4.8)
+surface_material_override/0 = SubResource("Mat_pine")
+
+[node name="Tier4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.68, 0)
+mesh = SubResource("Cyl_trunk")
+scale = Vector3(2.8, 0.65, 2.8)
+surface_material_override/0 = SubResource("Mat_pine")
+
+[node name="Orn1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.65, 0.25)
+mesh = SubResource("Cyl_trunk")
+scale = Vector3(0.65, 0.12, 0.65)
+surface_material_override/0 = SubResource("Mat_orn_red")
+
+[node name="Bulb1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, 1.02, 0.22)
+mesh = SubResource("Cyl_trunk")
+scale = Vector3(0.32, 0.06, 0.32)
+surface_material_override/0 = SubResource("Mat_bulb")

@@ -1,0 +1,99 @@
+name: BUILD FULL GAME — NASH DOM
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-windows:
+    name: Export Windows x64 (NashDom.exe)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GODOT_VERSION: "4.2.2"
+      GODOT_RELEASE: "4.2.2-stable"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4 & Export Templates
+        run: |
+          mkdir -p /tmp/godot ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_RELEASE}_linux.x86_64.zip" -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          mv /tmp/godot/Godot_v${GODOT_RELEASE}_linux.x86_64 /tmp/godot/godot4
+          chmod +x /tmp/godot/godot4
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_RELEASE}_export_templates.tpz" -O /tmp/templates.zip
+          unzip -q /tmp/templates.zip -d /tmp/tpl
+          mv /tmp/tpl/templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable/
+
+      - name: Import & Export Windows Desktop EXE
+        run: |
+          mkdir -p build
+          /tmp/godot/godot4 --headless --path . --import
+          /tmp/godot/godot4 --headless --path . --export-release "Windows Desktop" "build/NashDom.exe"
+          cp packaging/* build/
+
+      - name: Package NashDom_Windows.zip
+        run: |
+          cd build && zip -r ../NashDom_Windows.zip .
+
+      - name: Upload NashDom_Windows.zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: NashDom_Windows
+          path: NashDom_Windows.zip
+
+  visual-test:
+    name: Capture 45 Room Screenshots (1920x1080)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GODOT_VERSION: "4.2.2"
+      GODOT_RELEASE: "4.2.2-stable"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Xvfb & Mesa
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri libgl1-mesa-glx libglu1-mesa zip unzip wget
+
+      - name: Download Godot 4 Linux
+        run: |
+          mkdir -p /tmp/godot
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_RELEASE}_linux.x86_64.zip" -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          mv /tmp/godot/Godot_v${GODOT_RELEASE}_linux.x86_64 /tmp/godot/godot4
+          chmod +x /tmp/godot/godot4
+
+      - name: Import & Capture all rooms
+        run: |
+          mkdir -p out_shots out_reports
+          /tmp/godot/godot4 --headless --path . --import
+          xvfb-run -a -s "-screen 0 1920x1080x24" env LIBGL_ALWAYS_SOFTWARE=1 \
+            timeout 300 /tmp/godot/godot4 --path . --rendering-driver opengl3 -- --capture-all-rooms \
+            > out_reports/godot_log.txt 2>&1 || true
+          USER_DIR="$HOME/.local/share/godot/app_userdata/Наш дом — 3D Симулятор/visual_test_all"
+          if [ -d "$USER_DIR" ]; then
+            cp "$USER_DIR"/*.png out_shots/ 2>/dev/null || true
+            cp "$USER_DIR"/visual_report.json out_reports/ 2>/dev/null || true
+          fi
+          (cd out_shots && zip -r ../NashDom_Screenshots.zip .) || true
+          (cd out_reports && zip -r ../NashDom_Reports.zip .) || true
+
+      - name: Upload Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NashDom_Screenshots
+          path: NashDom_Screenshots.zip
+
+      - name: Upload Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NashDom_Reports
+          path: NashDom_Reports.zip
